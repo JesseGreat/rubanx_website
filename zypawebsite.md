@@ -1,10 +1,10 @@
-# Claude Code build prompt: zypatech.online
+# Claude Code build prompt: zypatech.com
 
 Copy everything below the line into Claude Code.
 
 ---
 
-Build the marketing website for **Zypa Tech Limited**, a software engineering and product design company based in Abuja, Nigeria. The site will live at **zypatech.online** and its job is to convert three audiences: corporate and enterprise buyers, government tender committees, and SMEs or startups looking for a build partner.
+Build the marketing website for **Zypa Tech Limited**, a software engineering and product design company based in Abuja, Nigeria. The site will live at **zypatech.com** and its job is to convert three audiences: corporate and enterprise buyers, government tender committees, and SMEs or startups looking for a build partner.
 
 ## Before you write any code
 

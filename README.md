@@ -1,4 +1,4 @@
-# zypatech.online
+# zypatech.com
 
 Marketing website for **Zypa Tech Limited**, a software engineering and product
 design company based in Abuja, Nigeria.
@@ -33,7 +33,7 @@ the Vercel project settings for preview and production.
 |---|---|---|
 | `RESEND_API_KEY` | Yes, for the contact form | Resend API key. Without it the form returns an error state and nothing is sent. Create one at <https://resend.com/api-keys> |
 | `CONTACT_TO_EMAIL` | No | Where enquiries are delivered. Defaults to `techzypa@gmail.com` |
-| `CONTACT_FROM_EMAIL` | No | The sending address. Resend only sends from a verified domain, so this stays on the Resend onboarding sender until `zypatech.online` is verified |
+| `CONTACT_FROM_EMAIL` | No | The sending address. Resend only sends from a verified domain, so this stays on the Resend onboarding sender until `zypatech.com` is verified |
 | `GOOGLE_SITE_VERIFICATION` | No | Token from the Google Search Console HTML tag method. Emits the verification meta tag |
 | `BING_SITE_VERIFICATION` | No | Token from Bing Webmaster Tools. Emits the `msvalidate.01` meta tag |
 | `NEXT_PUBLIC_BOOKING_URL` | No | Cal.com or Calendly link. While it is `TODO` or unset, the contact page points visitors to the form and WhatsApp instead of showing a dead button |
@@ -44,7 +44,7 @@ the Vercel project settings for preview and production.
    and no build settings need changing.
 2. Add the environment variables above under **Settings, Environment
    Variables**, for Production and Preview.
-3. Add `zypatech.online` under **Settings, Domains** and point the DNS at
+3. Add `zypatech.com` under **Settings, Domains** and point the DNS at
    Vercel.
 4. If the canonical domain ever changes, update `site.url` in
    `src/content/site.ts`. Metadata, canonicals, the sitemap, `robots.txt` and
@@ -92,7 +92,7 @@ marker on the page, so nothing silently breaks while they are outstanding.
 - [ ] **Search Console.** Verify the domain, set `GOOGLE_SITE_VERIFICATION`, and submit `/sitemap.xml`.
 - [ ] **Google Business Profile.** Create and verify it for the Lugbe office, with the same name, address and phone as the site.
 - [ ] **Content date.** Update `contentUpdated` in `src/content/site.ts` whenever copy changes.
-- [ ] **Resend domain verification** for `zypatech.online`, then update
+- [ ] **Resend domain verification** for `zypatech.com`, then update
       `CONTACT_FROM_EMAIL`.
 - [ ] **Confirm the social profile URL** for `@zypatech` in
       `src/content/site.ts`. The handle is correct; the link is a placeholder.

@@ -6,8 +6,8 @@
 export const site = {
   name: "Zypa Tech Limited",
   shortName: "Zypa Tech",
-  domain: "zypatech.online",
-  url: "https://zypatech.online",
+  domain: "zypatech.com",
+  url: "https://zypatech.com",
   tagline: "Software that moves your business forward.",
   description:
     "Zypa Tech Limited designs and builds websites, web applications and mobile apps for businesses. Based in Abuja, working with clients across Nigeria and beyond.",

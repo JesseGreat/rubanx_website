@@ -10,10 +10,10 @@ export const runtime = "nodejs";
 /**
  * The address messages are sent from. Resend requires a verified domain, so
  * this falls back to the Resend onboarding sender until the client verifies
- * zypatech.online.
+ * zypatech.com.
  *
- * TODO: verify zypatech.online in Resend and set CONTACT_FROM_EMAIL to
- * something like "Zypa Tech website <website@zypatech.online>".
+ * TODO: verify zypatech.com in Resend and set CONTACT_FROM_EMAIL to
+ * something like "Zypa Tech website <website@zypatech.com>".
  */
 const FROM = process.env.CONTACT_FROM_EMAIL ?? "Zypa Tech <onboarding@resend.dev>";
 const TO = process.env.CONTACT_TO_EMAIL ?? site.email;

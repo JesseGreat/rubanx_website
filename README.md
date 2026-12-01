@@ -3,7 +3,8 @@
 Marketing website for **Zypa Tech Limited**, a software engineering and product
 design company based in Abuja, Nigeria.
 
-Next.js App Router, TypeScript, Tailwind CSS v4, deployed on Vercel.
+Next.js App Router, TypeScript, Tailwind CSS v4, deployed on Cloudflare Workers through the
+[OpenNext adapter](https://opennext.js.org/cloudflare).
 
 ---
 
@@ -27,7 +28,7 @@ npm run typecheck   # tsc --noEmit
 ## Environment variables
 
 Copy `.env.example` to `.env.local` for development, and set the same values in
-the Vercel project settings for preview and production.
+the Cloudflare dashboard for production (see Deployment below).
 
 | Variable | Required | What it does |
 |---|---|---|
@@ -40,18 +41,48 @@ the Vercel project settings for preview and production.
 
 ## Deployment
 
-1. Import the repository into Vercel. The framework is detected automatically
-   and no build settings need changing.
-2. Add the environment variables above under **Settings, Environment
-   Variables**, for Production and Preview.
-3. Add `zypatech.com` under **Settings, Domains** and point the DNS at
-   Vercel.
-4. If the canonical domain ever changes, update `site.url` in
-   `src/content/site.ts`. Metadata, canonicals, the sitemap, `robots.txt` and
-   the JSON-LD all read from that one value.
+The site runs on Cloudflare Workers. `@opennextjs/cloudflare` turns the Next.js
+build into a Worker; the config is in `wrangler.jsonc` and
+`open-next.config.ts`.
+
+```bash
+npm run preview     # build for Cloudflare and run it locally in the Workers runtime
+npm run deploy      # build and deploy from this machine (needs `npx wrangler login`)
+```
+
+**Automatic deploys (recommended).** In the Cloudflare dashboard, go to
+**Workers & Pages, Create, Import a repository**, pick this repository and set:
+
+| Setting | Value |
+|---|---|
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `npx opennextjs-cloudflare deploy -- --keep-vars` |
+
+Every push to `main` then builds and deploys. `--keep-vars` stops a deploy
+from wiping variables set in the dashboard.
+
+**Environment variables.** Under the Worker's **Settings**:
+
+- **Variables and Secrets** (runtime): `RESEND_API_KEY` as a Secret, plus
+  `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `GOOGLE_SITE_VERIFICATION` and
+  `BING_SITE_VERIFICATION`.
+- **Build, Variables and secrets** (build time): `NEXT_PUBLIC_BOOKING_URL`,
+  and also `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION`, because the
+  pages that carry those meta tags are prerendered during the build.
+
+**Domain.** Add `zypatech.com` to Cloudflare as a zone, then under the
+Worker's **Settings, Domains & Routes** add `zypatech.com` and
+`www.zypatech.com` as custom domains. Cloudflare creates the DNS records and
+the certificates.
+
+If the canonical domain ever changes, update `site.url` in
+`src/content/site.ts`. Metadata, canonicals, the sitemap, `robots.txt` and the
+JSON-LD all read from that one value.
 
 There is no `output: 'export'` and there must not be: the contact form posts to
-a route handler at `/api/contact`, which a static export cannot serve.
+a route handler at `/api/contact`, which a static export cannot serve. Route
+handlers use the Node.js runtime; the adapter does not support the edge
+runtime.
 
 ## Editing the copy
 

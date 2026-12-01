@@ -4,7 +4,14 @@ import typescript from "eslint-config-next/typescript";
 
 export default defineConfig([
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      ".open-next/**",
+      ".wrangler/**",
+      "node_modules/**",
+      "next-env.d.ts",
+      "cloudflare-env.d.ts",
+    ],
   },
   ...coreWebVitals,
   ...typescript,

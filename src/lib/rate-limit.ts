@@ -3,7 +3,7 @@
  *
  * Scope: one serverless instance. It stops casual form abuse and repeated
  * submissions, not a distributed attack. If the site later needs a hard
- * guarantee across instances, swap the map for Cloudflare KV or Upstash and keep
+ * guarantee across instances, swap the map for Vercel KV or Upstash and keep
  * this signature.
  */
 
@@ -59,13 +59,8 @@ export function rateLimit(key: string): RateLimitResult {
   };
 }
 
-/**
- * Best effort client address. Cloudflare sets cf-connecting-ip to the real
- * visitor address; other proxies use x-forwarded-for.
- */
+/** Best effort client address, behind Vercel's proxy. */
 export function clientKey(headers: Headers): string {
-  const cloudflare = headers.get("cf-connecting-ip")?.trim();
-  if (cloudflare) return cloudflare;
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();

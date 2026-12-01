@@ -94,7 +94,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-NG" className={`${montserrat.variable} ${varelaRound.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${varelaRound.variable}`}>
       <body>
         <a
           href="#main"

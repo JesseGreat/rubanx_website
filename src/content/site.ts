@@ -10,7 +10,7 @@ export const site = {
   url: "https://zypatech.com",
   tagline: "Software that moves your business forward.",
   description:
-    "Zypa Tech Limited designs and builds websites, web applications and mobile apps for businesses. Based in Abuja, working with clients across Nigeria and beyond.",
+    "Zypa Tech Limited designs and builds websites, web applications and mobile apps for businesses. Based in Abuja, Nigeria, and working with clients around the world.",
   rcNumber: "RC 8918370",
   email: "techzypa@gmail.com",
   phone: "+234 814 121 5567",
@@ -42,6 +42,11 @@ export const site = {
   country: "Nigeria",
   countryCode: "NG",
   founder: "Oluwatobiloba Okunogbe",
+  /**
+   * Continents named in the structured data after Abuja and Nigeria. The
+   * company takes clients worldwide; "Worldwide" is added after these.
+   */
+  continentsServed: ["Africa", "Europe", "North America", "Asia"],
 } as const;
 
 export const nav = [
@@ -89,4 +94,9 @@ export const seoKeywords = [
   "web development company Nigeria",
   "UI/UX design agency Abuja",
   "e-commerce website developers Nigeria",
+  "outsourced software development Africa",
+  "offshore web development team",
+  "remote software development company",
+  "hire app developers Africa",
+  "custom software development company",
 ];

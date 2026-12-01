@@ -14,9 +14,15 @@ const ORG_ID = `${site.url}/#organization`;
 const BUSINESS_ID = `${site.url}/#localbusiness`;
 const WEBSITE_ID = `${site.url}/#website`;
 
+/*
+  Abuja and Nigeria first for local search, then the continents the company
+  sells into, then everywhere: it takes clients worldwide.
+*/
 const areaServed = [
   { "@type": "City", name: site.locality },
   { "@type": "Country", name: site.country },
+  ...site.continentsServed.map((name) => ({ "@type": "Continent", name })),
+  { "@type": "Place", name: "Worldwide" },
 ];
 
 const officeAddress = {
@@ -82,7 +88,7 @@ export const organisationJsonLd = {
         contactType: "sales",
         email: site.email,
         telephone: site.phone,
-        areaServed: site.countryCode,
+        areaServed: "Worldwide",
         availableLanguage: ["en"],
       },
     },
@@ -114,7 +120,7 @@ export const organisationJsonLd = {
       url: site.url,
       name: site.shortName,
       alternateName: site.name,
-      inLanguage: "en-NG",
+      inLanguage: "en",
       publisher: { "@id": ORG_ID },
     },
   ],
@@ -184,7 +190,7 @@ export function projectJsonLd(project: Project) {
     genre: project.sector,
     url: `${site.url}/work/${project.slug}`,
     creator: { "@id": ORG_ID },
-    inLanguage: "en-NG",
+    inLanguage: "en",
   };
 }
 

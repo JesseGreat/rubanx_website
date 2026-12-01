@@ -35,14 +35,10 @@ export const projectTypes = [
   "Not sure yet",
 ] as const;
 
-export const budgetRanges = [
-  "Under ₦2m",
-  "₦2m to ₦5m",
-  "₦5m to ₦15m",
-  "₦15m to ₦40m",
-  "Over ₦40m",
-  "Not sure yet",
-] as const;
+/*
+  Budget ranges are drawn per currency in src/lib/countries.ts, so a visitor
+  sees them in the currency of the country they choose.
+*/
 
 export const formLabels = {
   name: "Your name",
@@ -50,7 +46,9 @@ export const formLabels = {
   email: "Email address",
   phone: "Phone number",
   projectType: "What do you need built?",
+  country: "Country",
   budget: "Budget range",
+  budgetCurrency: "Shown in",
   message: "Tell us about the project",
   optional: "optional",
   choose: "Choose one",

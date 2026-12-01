@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { contactSchema } from "@/lib/contact-schema";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { site } from "@/content/site";
+import { budgetLabel, countryName, readCountry } from "@/lib/countries";
 
 export const runtime = "nodejs";
 
@@ -82,9 +83,27 @@ export async function POST(request: Request) {
     ["Company", data.company || "Not given"],
     ["Email", data.email],
     ["Phone", data.phone || "Not given"],
+    ["Country", `${countryName(data.country)} (${data.country.toUpperCase()})`],
     ["Project type", data.projectType],
-    ["Budget", data.budget],
+    ["Budget", budgetText()],
   ];
+
+  /*
+    Where the request actually came from, by IP. Shown only when it differs
+    from the country the visitor chose, which can flag a VPN or someone
+    abroad enquiring on behalf of a company at home.
+  */
+  const detected = readCountry(request.headers);
+  if (detected && detected !== data.country.toUpperCase()) {
+    rows.push(["Sent from", `${countryName(detected)} (${detected})`]);
+  }
+
+  function budgetText() {
+    const shown = budgetLabel(data.budget, data.currency);
+    if (data.budget === "unsure" || data.currency === "USD") return shown;
+    /* A dollar figure alongside, so enquiries are easy to compare. */
+    return `${shown} (about ${budgetLabel(data.budget, "USD")})`;
+  }
 
   const html = `
     <div style="font-family: Arial, Helvetica, sans-serif; color: #1C1819;">
@@ -121,7 +140,7 @@ export async function POST(request: Request) {
       from: FROM,
       to: [TO],
       replyTo: data.email,
-      subject: `Enquiry from ${data.name}${data.company ? ` at ${data.company}` : ""}`,
+      subject: `Enquiry from ${data.name}${data.company ? ` at ${data.company}` : ""}, ${countryName(data.country)}`,
       html,
       text,
     });

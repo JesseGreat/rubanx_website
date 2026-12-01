@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { budgetRanges, projectTypes } from "@/content/contact";
+import { projectTypes } from "@/content/contact";
+import {
+  budgetBands,
+  currencyCodes,
+  isCountryCode,
+  type CurrencyCode,
+} from "@/lib/countries";
 
 /**
  * One schema, used by the form in the browser and by the route handler on the
@@ -34,9 +40,18 @@ export const contactSchema = z.object({
   projectType: z.enum(projectTypes, {
     errorMap: () => ({ message: "Please choose what you need built." }),
   }),
-  budget: z.enum(budgetRanges, {
+  country: z
+    .string()
+    .trim()
+    .refine(isCountryCode, "Please choose your country."),
+  budget: z.enum(budgetBands, {
     errorMap: () => ({ message: "Please choose a budget range." }),
   }),
+  /**
+   * The currency the budget ranges were shown in. Follows the country, but is
+   * sent with the form so the email shows exactly what the visitor saw.
+   */
+  currency: z.enum(currencyCodes as [CurrencyCode, ...CurrencyCode[]]),
   message: z
     .string()
     .trim()
@@ -66,7 +81,9 @@ export const emptyContact: Record<keyof ContactInput, string> = {
   email: "",
   phone: "",
   projectType: "" as ContactInput["projectType"],
+  country: "",
   budget: "" as ContactInput["budget"],
+  currency: "USD",
   message: "",
   website: "",
 };

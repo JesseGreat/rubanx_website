@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "./button";
 import {
-  budgetRanges,
   contactPage,
   formLabels,
   projectTypes,
@@ -15,6 +14,13 @@ import {
   type ContactFieldErrors,
 } from "@/lib/contact-schema";
 import { site } from "@/content/site";
+import {
+  budgetBands,
+  budgetLabel,
+  countries,
+  countryFromLocale,
+  currencyFor,
+} from "@/lib/countries";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -27,6 +33,35 @@ export function ContactForm() {
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const statusRef = useRef<HTMLDivElement>(null);
+
+  /* Budgets are shown in the currency of the chosen country. */
+  const currency = currencyFor(values.country);
+
+  /*
+    Pre-select the visitor's country: first from the hosting platform's
+    location header, then from the browser's language setting. Never
+    overrides a country the visitor has already chosen.
+  */
+  useEffect(() => {
+    let cancelled = false;
+    const apply = (country: string | null | undefined) => {
+      if (cancelled || !country) return;
+      setValues((current) =>
+        current.country ? current : { ...current, country },
+      );
+    };
+
+    fetch("/api/geo")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { country?: string | null } | null) =>
+        apply(data?.country ?? countryFromLocale(navigator.languages)),
+      )
+      .catch(() => apply(countryFromLocale(navigator.languages)));
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const set = (field: keyof typeof emptyContact) => (value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -43,7 +78,7 @@ export function ContactForm() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const parsed = contactSchema.safeParse(values);
+    const parsed = contactSchema.safeParse({ ...values, currency });
 
     if (!parsed.success) {
       const nextErrors: ContactFieldErrors = {};
@@ -73,7 +108,8 @@ export function ContactForm() {
       if (!response.ok) throw new Error(`Request failed: ${response.status}`);
 
       setStatus("sent");
-      setValues(emptyContact);
+      /* Keep the country, so a second message does not ask for it again. */
+      setValues((current) => ({ ...emptyContact, country: current.country }));
       announce();
     } catch {
       setStatus("error");
@@ -176,6 +212,30 @@ export function ContactForm() {
       </Field>
 
       <Field
+        id={`${id}-country`}
+        label={formLabels.country}
+        error={errors.country}
+      >
+        <select
+          id={`${id}-country`}
+          name="country"
+          autoComplete="country"
+          value={values.country}
+          onChange={(event) => set("country")(event.target.value)}
+          aria-invalid={Boolean(errors.country)}
+          aria-describedby={errors.country ? `${id}-country-error` : undefined}
+          className={fieldBase}
+        >
+          <option value="">{formLabels.choose}</option>
+          {countries.map((country) => (
+            <option key={country.code} value={country.code}>
+              {country.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field
         id={`${id}-projectType`}
         label={formLabels.projectType}
         error={errors.projectType}
@@ -203,7 +263,9 @@ export function ContactForm() {
       <Field
         id={`${id}-budget`}
         label={formLabels.budget}
+        hint={`${formLabels.budgetCurrency} ${currency}`}
         error={errors.budget}
+        className="sm:col-span-2"
       >
         <select
           id={`${id}-budget`}
@@ -215,9 +277,9 @@ export function ContactForm() {
           className={fieldBase}
         >
           <option value="">{formLabels.choose}</option>
-          {budgetRanges.map((range) => (
-            <option key={range} value={range}>
-              {range}
+          {budgetBands.map((band) => (
+            <option key={band} value={band}>
+              {budgetLabel(band, currency)}
             </option>
           ))}
         </select>
@@ -293,6 +355,7 @@ function Field({
   label,
   error,
   optional = false,
+  hint,
   className = "",
   children,
 }: {
@@ -300,6 +363,8 @@ function Field({
   label: string;
   error?: string;
   optional?: boolean;
+  /** A short note shown beside the label, such as the budget currency. */
+  hint?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -311,6 +376,9 @@ function Field({
           <span className="ml-2 font-normal text-muted">
             ({formLabels.optional})
           </span>
+        ) : null}
+        {hint ? (
+          <span className="ml-2 font-normal text-muted">({hint})</span>
         ) : null}
       </label>
       {children}
